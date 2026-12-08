@@ -1,26 +1,22 @@
 name: Deploy invitations
 
-# Builds the site from this repo and publishes it to its GitHub Pages repo.
-#   dist/invite    -> <owner>/invite-site     -> https://invite.weyem.in
-#
+# Builds the site and deploys it to GitHub Pages from this repo (no token needed).
+# Triggered by pushing a version tag:  git tag v1.0.0 && git push origin v1.0.0
 # One-time setup: see "Deploy on GitHub Pages" in README.md.
-# Required secret: PAGES_DEPLOY_TOKEN (fine-grained PAT, Contents: read & write
-# on the Pages repo).
 
 on:
   push:
-    tags: ['v*']          # deploy by pushing a tag, e.g. git tag v1.0.0 && git push origin v1.0.0
+    tags: ['v*']
   workflow_dispatch:
 
 concurrency:
-  group: deploy
+  group: pages
   cancel-in-progress: true
 
 permissions:
   contents: read
-
-env:
-  INVITE_REPO: invite-site        # name of the Pages repo for invite.weyem.in
+  pages: write
+  id-token: write
 
 jobs:
   build:
@@ -33,39 +29,19 @@ jobs:
       - run: node build.mjs
       - name: Sanity check build output
         run: |
-          for s in invite; do
-            test -f dist/$s/index.html && test -f dist/$s/config.js && test -f dist/$s/CNAME
-          done
+          test -f dist/invite/index.html && test -f dist/invite/config.js
           grep -q 'variant: "invite"' dist/invite/config.js
-      - uses: actions/upload-artifact@v4
+          ! grep -q '{{' dist/invite/index.html
+      - uses: actions/upload-pages-artifact@v3
         with:
-          name: dist
-          path: dist
-          include-hidden-files: true
+          path: dist/invite
 
-  publish:
+  deploy:
     needs: build
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
-    strategy:
-      matrix:
-        include:
-          - site: invite
-            repo_env: INVITE_REPO
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: dist
-          path: dist
-      - name: Resolve target repo
-        run: echo "TARGET_REPO=${{ github.repository_owner }}/${{ env[matrix.repo_env] }}" >> "$GITHUB_ENV"
-      - name: Publish ${{ matrix.site }}
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          personal_token: ${{ secrets.PAGES_DEPLOY_TOKEN }}
-          external_repository: ${{ env.TARGET_REPO }}
-          publish_branch: gh-pages
-          publish_dir: dist/${{ matrix.site }}
-          force_orphan: true
-          enable_jekyll: false
-          commit_message: "Deploy ${{ matrix.site }} ${{ github.ref_name }} (${{ github.sha }})"
+      - id: deployment
+        uses: actions/deploy-pages@v4

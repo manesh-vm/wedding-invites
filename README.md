@@ -21,13 +21,12 @@ npx serve dist/invite
 ```
 
 ## Deploy on GitHub Pages
-GitHub Pages allows one custom domain per repository, so the site lives in its own Pages repo; this repo is the source.
+The workflow deploys straight from this repo with GitHub's official Pages actions — no token or second repo.
 
-1. Create a repo under the same account as this one: `invite-site` (change `INVITE_REPO` at the top of `.github/workflows/deploy.yml` if you prefer another name). Initialise it with a README so it has a default branch.
-2. Create a fine-grained personal access token with **Contents: read & write** on that repo, and add it to *this* repo as the Actions secret `PAGES_DEPLOY_TOKEN`.
-3. Push this repo to GitHub, then create and push a version tag to deploy: `git tag v1.0.0 && git push origin v1.0.0`. The workflow (also runnable manually from the Actions tab) runs `node build.mjs` and publishes `dist/invite` to the Pages repo's `gh-pages` branch (it includes its `CNAME`).
-4. In the Pages repo: Settings → Pages → source `gh-pages` branch, then tick **Enforce HTTPS** once the certificate is issued.
-5. DNS at your weyem.in provider:
-   - `CNAME  invite     <github-username>.github.io`
-
-Manual alternative: run `node build.mjs` and push the contents of each `dist/` folder to its Pages repo.
+1. In this repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+2. Deploy by pushing a version tag (or run the workflow from the Actions tab):
+   ```bash
+   git tag v1.0.0 && git push origin v1.0.0
+   ```
+3. **Settings → Pages → Custom domain**: enter `invite.weyem.in`, save, then tick **Enforce HTTPS** once the certificate is issued.
+4. DNS at your weyem.in provider: `CNAME  invite  manesh-vm.github.io`
