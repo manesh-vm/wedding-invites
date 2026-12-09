@@ -1,8 +1,11 @@
 name: Deploy invitations
 
-# Builds the site and deploys it to GitHub Pages from this repo (no token needed).
-# Triggered by pushing a version tag:  git tag v1.0.0 && git push origin v1.0.0
-# One-time setup: see "Deploy on GitHub Pages" in README.md.
+# One codebase -> three sites. GitHub Pages allows only ONE custom domain per repo, so:
+#   invite.weyem.in     -> this repo (native GitHub Pages deploy, no token needed)
+#   marriage.weyem.in   -> <owner>/marriage-site   (gh-pages branch)
+#   reception.weyem.in  -> <owner>/reception-site  (gh-pages branch)
+# The last two need the secret PAGES_DEPLOY_TOKEN (see README).
+# Trigger: push a version tag, e.g.  git tag v1.2.0 && git push origin v1.2.0
 
 on:
   push:
@@ -29,14 +32,21 @@ jobs:
       - run: node build.mjs
       - name: Sanity check build output
         run: |
-          test -f dist/invite/index.html && test -f dist/invite/config.js
-          grep -q 'variant: "invite"' dist/invite/config.js
-          ! grep -q '{{' dist/invite/index.html
-      - uses: actions/upload-pages-artifact@v3
+          for s in invite marriage reception; do
+            test -f dist/$s/index.html && test -f dist/$s/config.js && test -f dist/$s/CNAME
+            grep -q "\"variant\": \"$s\"" dist/$s/config.js
+            ! grep -q '{{' dist/$s/index.html
+          done
+      - uses: actions/upload-pages-artifact@v3   # this repo's Pages site = invite.weyem.in
         with:
           path: dist/invite
+      - uses: actions/upload-artifact@v4          # all sites, for the publish job
+        with:
+          name: dist
+          path: dist
+          include-hidden-files: true
 
-  deploy:
+  deploy-invite:
     needs: build
     runs-on: ubuntu-latest
     environment:
@@ -45,3 +55,26 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  publish-others:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [marriage, reception]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: Publish ${{ matrix.site }}
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          personal_token: ${{ secrets.PAGES_DEPLOY_TOKEN }}
+          external_repository: ${{ github.repository_owner }}/${{ matrix.site }}-site
+          publish_branch: gh-pages
+          publish_dir: dist/${{ matrix.site }}
+          force_orphan: true
+          enable_jekyll: false
+          commit_message: "Deploy ${{ matrix.site }} ${{ github.ref_name }} (${{ github.sha }})"

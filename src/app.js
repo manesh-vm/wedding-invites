@@ -7,7 +7,8 @@
   set('introBlessing', W.blessing); set('blessing', W.blessing);
   set('heroEyebrow', W.hero.eyebrow); set('heroKicker', W.hero.kicker);
   set('nameBride', W.bride.name); set('nameGroom', W.groom.name);
-  set('heroDay', W.dateDisplay.day); set('heroDate', W.dateDisplay.date);
+  const first = W.events[0];
+  set('heroDay', first.day); set('heroDate', first.date);
   set('msgTitle', W.message.title);
   $('msgBody').innerHTML = W.message.body.map((p) => `<p>${p}</p>`).join('');
   ['bride', 'groom'].forEach((k) => {
@@ -15,8 +16,9 @@
     $(k + 'Photo').src = p.photo; $(k + 'Photo').alt = p.fullName;
     set(k + 'Name', p.fullName); set(k + 'Parents', p.parents); set(k + 'Place', p.place);
   });
+  const venues = W.venues;
   const single = W.events.length === 1;
-  set('eventsTitle', 'The Celebrations');
+  set('eventsTitle', single ? (first.name === 'Muhurtham' ? 'The Ceremony' : 'The ' + first.name) : 'The Celebrations');
   const icons = {
     lamp: '<path d="M12 3c2 3 3 4.5 3 6a3 3 0 0 1-6 0c0-1.5 1-3 3-6z"/><path d="M6 15h12M8 15c0 2 1.5 3 4 3s4-1 4-3M12 18v3M9 21h6"/>',
     leaf: '<path d="M4 20C4 10 10 4 20 4c0 10-6 16-16 16zM4 20 14 10"/>',
@@ -28,14 +30,28 @@
       <svg class="card__icon" viewBox="0 0 24 24">${icons[e.icon] || icons.star}</svg>
       <h3>${e.name}</h3><div class="when">${e.date}</div>
       <div class="time">${e.time}</div><p class="note">${e.note}</p>
+      <a class="where" href="#venue" data-venue="${venues.findIndex((v) => v.label === e.venue)}">${venues.find((v) => v.label === e.venue).name}</a>
     </article>`).join('');
-  set('venueName', W.venue.name);
-  $('venueAddr').innerHTML = W.venue.address.join('<br>');
-  $('mapFrame').src = 'https://www.google.com/maps?q=' + encodeURIComponent(W.venue.mapQuery) + '&output=embed';
-  $('mapBtn').href = W.venue.mapLink;
+  function showVenue(i) {
+    const v = venues[i];
+    set('venueName', v.name);
+    $('venueAddr').innerHTML = v.address.join('<br>');
+    $('mapFrame').src = 'https://www.google.com/maps?q=' + encodeURIComponent(v.mapQuery) + '&output=embed';
+    $('mapBtn').href = v.mapLink;
+    $('mapBtn').textContent = venues.length > 1 ? 'Open ' + v.label + ' in Google Maps' : 'Open in Google Maps';
+    document.querySelectorAll('#venueTabs button').forEach((b, k) => {
+      b.classList.toggle('on', k === i); b.setAttribute('aria-selected', k === i);
+    });
+  }
+  if (venues.length < 2) { $('venueTabs').style.display = 'none'; document.getElementById('venueEyebrow').textContent = 'Venue'; document.getElementById('venueTitle').textContent = 'Find your way to us'; }
+  $('venueTabs').innerHTML = venues.map((v, i) => `<button type="button" role="tab">${v.label}</button>`).join('');
+  document.querySelectorAll('#venueTabs button').forEach((b, i) => b.addEventListener('click', () => showVenue(i)));
+  showVenue(0);
   set('closingLine', W.closing.line); set('closingNote', W.closing.note);
   $('contacts').innerHTML = W.closing.contacts.map((c) =>
     `<div><small>${c.label}</small><a href="tel:${c.value.replace(/[^+\d]/g, '')}">${c.value}</a></div>`).join('');
+
+  document.querySelectorAll('.where').forEach((a) => a.addEventListener('click', () => showVenue(+a.dataset.venue)));
 
   /* ---- intro ---- */
   const intro = $('intro');
@@ -67,7 +83,7 @@
   document.querySelectorAll('.card').forEach((c) => c.addEventListener('pointerleave', () => (c.style.transform = '')));
 
   /* ---- countdown ---- */
-  const target = new Date(W.dateISO).getTime();
+  const target = new Date(first.iso).getTime();
   const pad = (n) => String(n).padStart(2, '0');
   function tick() {
     let d = Math.max(0, target - Date.now()) / 1000;

@@ -1,32 +1,36 @@
 # Wedding invitations
 
-An animated, light-themed wedding invitation site — no RSVP, no dependencies.
+An animated, light-themed wedding invitation — no RSVP, no dependencies. One codebase builds three sites:
 
-| Site | Domain | Config |
+| Site | Shows | Venues on map |
 |---|---|---|
-| Full wedding day (Muhurtham, Sadya, Reception) | `invite.weyem.in` | `configs/invite.config.js` |
+| `invite.weyem.in` | Muhurtham + Reception | Wedding + Reception (tabs) |
+| `marriage.weyem.in` | Muhurtham only | Wedding |
+| `reception.weyem.in` | Reception only | Reception |
+
+All shared details live in **`configs/wedding.config.js`**; the `variants` block at the bottom controls what each site shows (and its title/wording).
 
 ## Editing
-- **Text, date, time, venue, map, contacts:** edit `configs/invite.config.js` (every `[PLACEHOLDER]` is marked).
-- **Photos:** drop `bride.jpg`, `groom.jpg`, `couple.jpg` into `src/assets/images/` and point the config `photo` paths at them (square-ish crops work best).
-- **SEO / link previews:** edit the `seo` block in the config (description, 1200×630 `og.png` preview image, `index: false` to hide the page from search engines). `build.mjs` injects the meta/Open Graph/JSON-LD tags and generates `robots.txt` and `sitemap.xml`.
-- **Countdown:** set `dateISO` (use `+05:30` for IST).
-- **Map:** `mapQuery` drives the embed; `mapLink` is the "Open in Google Maps" button (paste Google Maps → Share → Copy link).
-- Look & feel: `src/styles.css` (colours are CSS variables at the top). Animations: `src/app.js`.
+- **Details** (date, time, venues, map links, phone numbers, parents): `configs/wedding.config.js` — every `[PLACEHOLDER]` is marked. Edit an event or venue once and all sites update.
+- **Photos:** replace `src/assets/images/groom.jpg` / `bride.jpg` (square-ish crops work best). Link-preview cards: `og.jpg` / `og-reception.jpg` (1200×630).
+- **Countdown:** each event's `iso` (use `+05:30` for IST).
+- **Search engines:** `seo.index: false` keeps the pages out of Google (noindex + robots.txt); link-preview bots (WhatsApp etc.) are still allowed.
+- Look & feel: `src/styles.css`. Animations: `src/app.js`.
 
 ## Preview locally
 ```bash
 node build.mjs
-npx serve dist/invite
+npx serve dist/invite     # or dist/marriage, dist/reception
 ```
 
 ## Deploy on GitHub Pages
-The workflow deploys straight from this repo with GitHub's official Pages actions — no token or second repo.
+GitHub Pages allows one custom domain per repo, so `invite.weyem.in` is served from this repo and the other two from small companion repos.
 
-1. In this repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-2. Deploy by pushing a version tag (or run the workflow from the Actions tab):
-   ```bash
-   git tag v1.0.0 && git push origin v1.0.0
-   ```
-3. **Settings → Pages → Custom domain**: enter `invite.weyem.in`, save, then tick **Enforce HTTPS** once the certificate is issued.
-4. DNS at your weyem.in provider: `CNAME  invite  manesh-vm.github.io`
+1. **This repo → invite.weyem.in:** Settings → Pages → Source: **GitHub Actions**; Settings → Environments → github-pages → allow tags `v*`; Pages → Custom domain `invite.weyem.in` (+ Enforce HTTPS).
+2. **Companion repos:** create two repos in the same account, `marriage-site` and `reception-site` (each with a README so it has a default branch). Create a fine-grained token with **Contents: read & write** on those two repos and add it to *this* repo as Actions secret `PAGES_DEPLOY_TOKEN`.
+3. **Deploy:** `git tag v1.2.0 && git push origin v1.2.0` (or run the workflow from the Actions tab). The first run creates the `gh-pages` branch in each companion repo.
+4. In each companion repo: Settings → Pages → Source: **Deploy from a branch → `gh-pages` / root**, Custom domain `marriage.weyem.in` / `reception.weyem.in`, then Enforce HTTPS.
+5. DNS at your weyem.in provider (all three point to your GitHub Pages host):
+   - `CNAME  invite     manesh-vm.github.io`
+   - `CNAME  marriage   manesh-vm.github.io`
+   - `CNAME  reception  manesh-vm.github.io`

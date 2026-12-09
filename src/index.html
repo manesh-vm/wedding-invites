@@ -6,6 +6,8 @@
 <title>{{TITLE}}</title>
 <meta name="description" content="{{DESC}}">
 <meta name="robots" content="{{ROBOTS}}">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light">
 <meta name="theme-color" content="#fbf7f0">
 <link rel="canonical" href="{{URL}}">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -22,7 +24,6 @@
 <meta name="twitter:title" content="{{TITLE}}">
 <meta name="twitter:description" content="{{DESC}}">
 <meta name="twitter:image" content="{{URL}}{{OGIMAGE}}">
-<script type="application/ld+json">{{JSONLD}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&family=Manjari:wght@400;700&display=swap" rel="stylesheet">
@@ -53,12 +54,12 @@
   <section class="hero" id="hero">
     <div class="hero__arch" aria-hidden="true"></div>
     <p class="eyebrow reveal" id="heroEyebrow"></p>
-    <h1 class="names">
-      <span class="names__a shimmer" id="nameBride"></span>
-      <span class="names__amp">&amp;</span>
-      <span class="names__b shimmer" id="nameGroom"></span>
-    </h1>
     <p class="kicker reveal" id="heroKicker"></p>
+    <h1 class="names">
+      <span class="names__a shimmer" id="nameGroom"></span>
+      <span class="names__amp">&amp;</span>
+      <span class="names__b shimmer" id="nameBride"></span>
+    </h1>
     <div class="hero__date reveal">
       <span id="heroDay"></span><i></i><strong id="heroDate"></strong>
     </div>
@@ -119,9 +120,11 @@
 
   <!-- Venue -->
   <section class="section venue" id="venue">
-    <p class="eyebrow reveal">Venue</p>
-    <h2 class="h2 reveal" id="venueName"></h2>
-    <address class="reveal" id="venueAddr"></address>
+    <p class="eyebrow reveal" id="venueEyebrow">Venues</p>
+    <h2 class="h2 reveal" id="venueTitle">Find your way to us</h2>
+    <div class="tabs reveal" id="venueTabs" role="tablist"></div>
+    <h3 class="venue__name" id="venueName"></h3>
+    <address id="venueAddr"></address>
     <div class="map reveal">
       <iframe id="mapFrame" title="Venue location on Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
     </div>
