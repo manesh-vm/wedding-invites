@@ -1,0 +1,19 @@
+{
+  "hosting": [
+    {
+      "target": "invite",
+      "public": "dist/invite",
+      "headers": [{ "source": "**", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }]
+    },
+    {
+      "target": "marriage",
+      "public": "dist/marriage",
+      "headers": [{ "source": "**", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }]
+    },
+    {
+      "target": "reception",
+      "public": "dist/reception",
+      "headers": [{ "source": "**", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }]
+    }
+  ]
+}

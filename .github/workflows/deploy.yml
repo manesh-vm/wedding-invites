@@ -1,11 +1,9 @@
-name: Deploy invitations
+name: Deploy to Firebase Hosting
 
-# One codebase -> three sites. GitHub Pages allows only ONE custom domain per repo, so:
-#   invite.weyem.in     -> this repo (native GitHub Pages deploy, no token needed)
-#   marriage.weyem.in   -> <owner>/marriage-site   (gh-pages branch)
-#   reception.weyem.in  -> <owner>/reception-site  (gh-pages branch)
-# The last two need the secret PAGES_DEPLOY_TOKEN (see README).
+# Builds the three sites and deploys them to Firebase project wedding-invite-8f30d:
+#   invite.weyem.in / marriage.weyem.in / reception.weyem.in
 # Trigger: push a version tag, e.g.  git tag v1.2.0 && git push origin v1.2.0
+# Required secret: FIREBASE_SERVICE_ACCOUNT  (service-account JSON, see README)
 
 on:
   push:
@@ -13,16 +11,11 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: pages
+  group: firebase-deploy
   cancel-in-progress: true
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,48 +26,13 @@ jobs:
       - name: Sanity check build output
         run: |
           for s in invite marriage reception; do
-            test -f dist/$s/index.html && test -f dist/$s/config.js && test -f dist/$s/CNAME
+            test -f dist/$s/index.html && test -f dist/$s/config.js
             grep -q "\"variant\": \"$s\"" dist/$s/config.js
             ! grep -q '{{' dist/$s/index.html
           done
-      - uses: actions/upload-pages-artifact@v3   # this repo's Pages site = invite.weyem.in
+      - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
-          path: dist/invite
-      - uses: actions/upload-artifact@v4          # all sites, for the publish job
-        with:
-          name: dist
-          path: dist
-          include-hidden-files: true
-
-  deploy-invite:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
-
-  publish-others:
-    needs: build
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        site: [marriage, reception]
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: dist
-          path: dist
-      - name: Publish ${{ matrix.site }}
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          personal_token: ${{ secrets.PAGES_DEPLOY_TOKEN }}
-          external_repository: ${{ github.repository_owner }}/${{ matrix.site }}-site
-          publish_branch: gh-pages
-          publish_dir: dist/${{ matrix.site }}
-          force_orphan: true
-          enable_jekyll: false
-          commit_message: "Deploy ${{ matrix.site }} ${{ github.ref_name }} (${{ github.sha }})"
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: wedding-invite-8f30d
+          channelId: live

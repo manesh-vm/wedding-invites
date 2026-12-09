@@ -1,0 +1,12 @@
+{
+  "projects": { "default": "wedding-invite-8f30d" },
+  "targets": {
+    "wedding-invite-8f30d": {
+      "hosting": {
+        "invite": ["wedding-invite-8f30d"],
+        "marriage": ["wedding-marriage-8f30d"],
+        "reception": ["wedding-reception-8f30d"]
+      }
+    }
+  }
+}

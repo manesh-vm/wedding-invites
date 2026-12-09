@@ -23,14 +23,29 @@ node build.mjs
 npx serve dist/invite     # or dist/marriage, dist/reception
 ```
 
-## Deploy on GitHub Pages
-GitHub Pages allows one custom domain per repo, so `invite.weyem.in` is served from this repo and the other two from small companion repos.
+## Deploy on Firebase Hosting
+One Firebase project (`wedding-invite-8f30d`) hosts all three sites — no extra repos.
 
-1. **This repo → invite.weyem.in:** Settings → Pages → Source: **GitHub Actions**; Settings → Environments → github-pages → allow tags `v*`; Pages → Custom domain `invite.weyem.in` (+ Enforce HTTPS).
-2. **Companion repos:** create two repos in the same account, `marriage-site` and `reception-site` (each with a README so it has a default branch). Create a fine-grained token with **Contents: read & write** on those two repos and add it to *this* repo as Actions secret `PAGES_DEPLOY_TOKEN`.
-3. **Deploy:** `git tag v1.2.0 && git push origin v1.2.0` (or run the workflow from the Actions tab). The first run creates the `gh-pages` branch in each companion repo.
-4. In each companion repo: Settings → Pages → Source: **Deploy from a branch → `gh-pages` / root**, Custom domain `marriage.weyem.in` / `reception.weyem.in`, then Enforce HTTPS.
-5. DNS at your weyem.in provider (all three point to your GitHub Pages host):
-   - `CNAME  invite     manesh-vm.github.io`
-   - `CNAME  marriage   manesh-vm.github.io`
-   - `CNAME  reception  manesh-vm.github.io`
+| Hosting target | Site ID | Custom domain |
+|---|---|---|
+| `invite` | `wedding-invite-8f30d` (default site) | `invite.weyem.in` |
+| `marriage` | `wedding-marriage-8f30d` | `marriage.weyem.in` |
+| `reception` | `wedding-reception-8f30d` | `reception.weyem.in` |
+
+**One-time setup**
+```bash
+npm i -g firebase-tools
+firebase login
+firebase hosting:sites:create wedding-marriage-8f30d --project wedding-invite-8f30d
+firebase hosting:sites:create wedding-reception-8f30d --project wedding-invite-8f30d
+```
+Then in the Firebase console → Hosting, pick each site → **Add custom domain** and add the DNS records Firebase shows at your weyem.in provider (remove any old `CNAME … github.io` records for these names first).
+
+**Deploy manually**
+```bash
+node build.mjs && firebase deploy --only hosting
+```
+
+**Deploy from GitHub on a version tag**
+1. Firebase console → Project settings → Service accounts → *Generate new private key* (or run `firebase init hosting:github` once). Add the JSON as repo secret `FIREBASE_SERVICE_ACCOUNT` (Settings → Secrets and variables → Actions).
+2. `git tag v1.2.0 && git push origin v1.2.0`

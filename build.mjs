@@ -1,4 +1,4 @@
-// Builds one self-contained static site per variant into dist/<name>/ (each with CNAME + .nojekyll).
+// Builds one self-contained static site per variant into dist/<name>/ .
 // Shared details live in configs/wedding.config.js; per-site differences in its `variants` block.
 import { cpSync, rmSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -46,7 +46,5 @@ for (const [name, v] of Object.entries(base.variants)) {
         .map((b) => `User-agent: ${b}\nAllow: /\n`).join('\n') + '\nUser-agent: *\nDisallow: /\n';
   writeFileSync(join(out, 'robots.txt'), robots);
   if (W.seo.index) writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${url}</loc></url></urlset>\n`);
-  writeFileSync(join(out, 'CNAME'), domain + '\n');
-  writeFileSync(join(out, '.nojekyll'), '');
   console.log(`built dist/${name} -> ${domain}  (${W.events.map((e) => e.name).join(' + ')})`);
 }
