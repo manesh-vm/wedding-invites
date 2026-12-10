@@ -36,7 +36,7 @@
     const v = venues[i];
     set('venueName', v.name);
     $('venueAddr').innerHTML = v.address.join('<br>');
-    $('mapFrame').src = 'https://www.google.com/maps?q=' + encodeURIComponent(v.mapQuery) + '&output=embed';
+    $('mapFrame').src = 'https://www.google.com/maps?q=' + encodeURIComponent(v.mapQuery) + '&z=16&output=embed';
     $('mapBtn').href = v.mapLink;
     $('mapBtn').textContent = venues.length > 1 ? 'Open ' + v.label + ' in Google Maps' : 'Open in Google Maps';
     document.querySelectorAll('#venueTabs button').forEach((b, k) => {

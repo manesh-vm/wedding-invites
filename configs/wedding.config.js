@@ -53,15 +53,15 @@ window.WEDDING = {
       label: "Wedding",
       name: "[Wedding Venue Name]",                                  // [PLACEHOLDER]
       address: ["[Street / Landmark]", "[City], Kerala – [PIN]"],    // [PLACEHOLDER]
-      mapQuery: "Kochi, Kerala",   // [PLACEHOLDER] place name/address or "lat,lng" for the embedded map
+      mapQuery: "Kochi, Kerala",   // [PLACEHOLDER] use "lat,lng" (right-click the pin in Google Maps to copy) so the embedded map shows a marker
       mapLink: "https://www.google.com/maps/search/?api=1&query=Kochi%2C+Kerala", // [PLACEHOLDER] Google Maps -> Share -> Copy link
     },
     {
       label: "Reception",
-      name: "[Reception Venue Name]",                               // [PLACEHOLDER]
+      name: "Golden Auditorium",
       address: ["[Street / Landmark]", "[City], Kerala – [PIN]"],    // [PLACEHOLDER]
-      mapQuery: "Kochi, Kerala",   // [PLACEHOLDER]
-      mapLink: "https://www.google.com/maps/search/?api=1&query=Kochi%2C+Kerala", // [PLACEHOLDER]
+      mapQuery: "10.3322409,76.3437843", // coordinates give the embedded map a pin at the exact spot
+      mapLink: "https://www.google.com/maps/search/?api=1&query=10.3322409%2C76.3437843", // works on desktop & phones (short maps.app.goo.gl links often fail on desktop)
     },
   ],
 
